@@ -1,0 +1,36 @@
+/* Flat-pack: the colors, the font and the sizes of the film. Sizes are px on the 1920 px wide canvas. */
+@font-face { font-family: "Lexend"; font-weight: 100 900; src: url(Lexend-wght.ttf); }
+
+:root {
+  /* white parts in black line on a flat sky; the part that matters now is orange */
+  --sky: #9fd3f2;
+  --line: #0e1c2f;
+  --part: #ffffff;
+  --part-side: #d9ecf8;
+  --now: #ff7a45;
+  --now-side: #d9541f;
+
+  /* each check keeps one color; orange stays for the wrong part and for WHEN */
+  --preservation: #ffdb4d;
+  --preservation-side: #d9ac12;
+  --citation: #b18cf5;
+  --citation-side: #8a5fdc;
+
+  /* the sentences of the file that gets shorter; the lost one has the color of Preservation */
+  --pink: #f7a8c6;
+  --pink-side: #da7ba1;
+  --mint: #d3f2bd;
+  --mint-side: #a5cf88;
+  --teal: #3fae9c;
+  --teal-side: #2a8777;
+
+  /* the smallest text to read is 62 px: 11.6 px on a 360 px wide phone */
+  --size-name: 278px;
+  --size-title: 112px;
+  --size-label: 66px;
+
+  /* parallel projection, seen from the left and from above, in degrees */
+  --yaw: 20;
+  --pitch: 22;
+  --stroke: 6px;
+}

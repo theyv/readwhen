@@ -1,0 +1,21 @@
+/* Every color and the font of the link preview. */
+@font-face { font-family: "Lexend"; font-weight: 100 900; src: url(./Lexend-wght.ttf); }
+
+:root {
+  /* color: white parts in black line on a flat sky; one part at a time has a color */
+  --sky: #9fd3f2;
+  --line: #0e1c2f;
+  --part: #ffffff;
+  --part-side: #d9ecf8;
+  --now: #ff7a45;           /* the part that matters now */
+  --now-side: #d9541f;
+
+  /* type: Lexend, drawn for easy reading. glyphs.js holds the same outlines at weight 800, to build letters from */
+  --font: "Lexend", system-ui, sans-serif;
+  --weight: 700;
+
+  /* the drawing: parallel projection, seen from the left and from above */
+  --yaw: 20;                /* degrees */
+  --pitch: 22;
+  --stroke: 6px;
+}

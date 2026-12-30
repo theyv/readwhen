@@ -1,0 +1,88 @@
+---
+config:
+  theme: dark
+  flowchart:
+    rankSpacing: 42
+    nodeSpacing: 30
+    padding: 10
+    wrappingWidth: 250
+---
+flowchart TD
+    start(["Author · touch-agent-text.md"])
+    rules[("core-rules.md and matching rules")]
+    read["01–02 · Read the rules and<br/>each existing file in full"]
+    files[("Existing files in scope")]
+    save["03 · Keep the exact pre-edit text"]
+    base[("Bases · Git or saved copies")]
+    design{"04 · Creating or restructuring<br/>a skill or system?"}
+    plan["04 · Design roles, workflows<br/>and knowledge"]
+    decide{"04 · Are the human's<br/>decisions known?"}
+    ask[/"04 · Human settles open choices"/]
+    missing(["04 · Incomplete · Missing decisions,<br/>options and recommendation"])
+    draw[["04 · Requested diagram<br/>draw-agent-algorithm.md"]]
+    write["05 · Write a coherent part<br/>Without a human, finish 06–10<br/>before others build on it"]
+    changed[("Changed files")]
+    levels[("audit-levels.md")]
+    choose["06 · Choose the level for the diff"]
+    self["07 · Check the diff, links and tests<br/>Fix citations no check covers"]
+    audit{"08 · Which audit is needed?<br/>Retry a failed agent once"}
+    judge{{"08 · Rule Judge<br/>Compare old lines for a change<br/>judge-text-against-rules.md"}}
+    lead{{"08 / 10 · Fresh audit lead<br/>audit-agent-text.md"}}
+    apply["09 · At full, before the first fix,<br/>save new files' text as bases<br/>Apply chosen fixes verbatim<br/>Recheck targets no check covers"]
+    again{"10 · Does full need<br/>a fix check?"}
+    final["10 · Apply chosen fixes by 09.<br/>Without a human, serious<br/>findings stay open.<br/>Report any serious fix you apply<br/>as unchecked."]
+    sum{"11 · Finished all parts?<br/>In session mode, or with several,<br/>check the sum once"}
+    report(["12 · Report level, checks and fixes<br/>Complete if nothing is open,<br/>otherwise incomplete"])
+
+    start --> read
+    rules -.-> read
+    files -.-> read
+    read --> save
+    save --> design
+    design -->|"Yes"| plan
+    design -->|"No"| write
+    plan --> decide
+    decide -->|"No · Can ask"| ask
+    decide -->|"No · Cannot ask"| missing
+    decide -->|"Yes · Diagram requested"| draw
+    decide -->|"Yes · No diagram"| write
+    ask -->|"Diagram requested"| draw
+    ask -->|"No diagram"| write
+    draw --> write
+    write ==> changed
+    write --> choose
+    levels -.-> choose
+    choose --> self
+    self --> audit
+    audit -->|"none"| sum
+    audit -->|"full · spawn"| lead
+    audit -->|"light · spawn"| judge
+    audit -->|"light already covered"| apply
+    audit -->|"Writer cannot start audit<br/>Incomplete"| report
+    audit -->|"Non-writer cannot spawn<br/>Run here and disclose"| apply
+    judge --> apply
+    lead -->|"Initial or first"| apply
+    lead -->|"Second check"| final
+    apply --> again
+    again -->|"Text changed · spawn once<br/>Serious fix applied from<br/>first check · spawn once more"| lead
+    again -->|"No · Includes light"| sum
+    again -->|"Writer cannot start fix check<br/>Incomplete"| report
+    final --> sum
+    sum -->|"No · Once per part<br/>Save its base first"| write
+    sum -->|"Combined audit accepted or due<br/>Once · Original bases"| audit
+    sum -->|"Yes · No further audit"| report
+    save ==>|"Copy if Git lacks the exact text"| base
+    base -.-> audit
+    apply ==> changed
+    final ==> changed
+
+    classDef file fill:#202b39,stroke:#7d95ae,color:#c8d9ed
+    class rules,files,base,changed,levels file
+    classDef role fill:#103c3b,stroke:#57d3be,color:#effffa
+    class judge,lead role
+    classDef routine fill:#172d47,stroke:#80bbff,color:#e5f1ff
+    class draw routine
+    classDef warn fill:#493218,stroke:#eeb05c,color:#fff1cf
+    class missing warn
+    classDef done fill:#193431,stroke:#74e4c5,color:#dbfff4
+    class report done

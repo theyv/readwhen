@@ -1,0 +1,68 @@
+---
+config:
+  theme: dark
+  flowchart:
+    rankSpacing: 42
+    nodeSpacing: 30
+    padding: 10
+    wrappingWidth: 250
+---
+flowchart TD
+    start(["Changes routed to<br/>touch-agent-text.md"])
+    main{"Is this the main task<br/>of the session?"}
+    author{{"A separate author takes<br/>the whole job<br/>touch-agent-text.md"}}
+    write["The author writes the change,<br/>picks a level and checks the work"]
+    path{"Which audit level?<br/>A request or the risk table decides"}
+    judge{{"One fresh Rule Judge<br/>compares old lines and<br/>fills a questionnaire<br/>judge-text-against-rules.md"}}
+    light["The author applies fixes<br/>chosen by the human<br/>or, if alone, by the author"]
+    lead{{"A fresh audit lead runs<br/>the checks the change needs<br/>audit-agent-text.md"}}
+    changed{"Did the author apply fixes<br/>chosen by the human<br/>or the audit lead?"}
+    check{{"A fresh lead checks the fixes<br/>audit-agent-text.md"}}
+    next{"Which fix check?"}
+    serious{"Did the author apply<br/>a serious fix from this check?"}
+    final["Apply the chosen fixes.<br/>Without a human, serious<br/>findings stay open.<br/>Report any serious fix you apply<br/>as unchecked."]
+    blocked(["Incomplete · The author<br/>cannot start a fresh audit"])
+    sum{"Session mode,<br/>or several parts or jobs?"}
+    higher{"What do the changes since<br/>the last full audit need<br/>taken together?"}
+    offer["Offer full once per set of changes<br/>Run it if accepted"]
+    run["Run the higher level<br/>on the combined changes"]
+    recommend["Recommend full only"]
+    report(["Report the level and why,<br/>fixes, reasons for skips<br/>and anything still open"])
+
+    start --> main
+    main -->|"Yes, or cannot delegate<br/>Main agent writes"| write
+    main -->|"Side job or unsure · spawn"| author
+    author --> write
+    write --> path
+    path -->|"none · Self-check only"| sum
+    path -->|"light · spawn"| judge
+    path -->|"light already covered"| light
+    path -->|"full · spawn"| lead
+    path -->|"Required agent cannot start"| blocked
+    judge --> light
+    light --> sum
+    lead --> changed
+    changed -->|"No"| sum
+    changed -->|"Yes · spawn"| check
+    check --> next
+    next -->|"First"| serious
+    next -->|"Second and last"| final
+    serious -->|"No · Minor fixes can still go in"| sum
+    serious -->|"Yes · spawn once more at most"| check
+    final --> sum
+    sum -->|"Yes · Author for its work,<br/>main agent for jobs"| higher
+    sum -->|"No"| report
+    higher -->|"No further action"| report
+    higher -->|"Human present · Higher level<br/>or large total"| offer
+    higher -->|"No human · Higher level<br/>and no exception"| run
+    higher -->|"No human · Large total at low stakes<br/>or higher than the level<br/>the human chose"| recommend
+    offer --> report
+    run --> report
+    recommend --> report
+
+    classDef role fill:#103c3b,stroke:#57d3be,color:#effffa
+    class author,judge,lead,check role
+    classDef warn fill:#493218,stroke:#eeb05c,color:#fff1cf
+    class blocked warn
+    classDef done fill:#193431,stroke:#74e4c5,color:#dbfff4
+    class report done

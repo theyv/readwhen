@@ -1,0 +1,83 @@
+---
+config:
+  theme: dark
+  flowchart:
+    rankSpacing: 42
+    nodeSpacing: 30
+    padding: 10
+    wrappingWidth: 250
+---
+flowchart TD
+    start(["Main agent · SKILL.md"])
+    core[("core-rules.md")]
+    load["Read the core rules"]
+    quick{"Typo or exact sentence<br/>from the human, with no review,<br/>behavior change or change<br/>to a citation target?"}
+    edit(["Main agent edits directly<br/>without an audit"])
+    route{"Which rows match?<br/>Follow each one"}
+    review{"Main agent starts the review<br/>of the requested scope"}
+    levels[("audit-levels.md")]
+    judge{{"Rule Judge · report mode<br/>judge-text-against-rules.md"}}
+    lead{{"Audit lead · report mode<br/>audit-agent-text.md"}}
+    fallback{"No fresh agent available.<br/>Did the main agent write<br/>any of this text?"}
+    alone["Review here and disclose<br/>that no fresh agent looked"]
+    stop(["Incomplete · Report that<br/>the audit did not run"])
+    mode{"Is the text the main topic<br/>of the session?"}
+    delegate["Delegate the matching row"]
+    worker{{"Subagent for this job"}}
+    work{"Which task?"}
+    write[["Change or review with fixes<br/>touch-agent-text.md"]]
+    draw[["Draw the requested views<br/>draw-agent-algorithm.md"]]
+    lookup["Place knowledge or look up<br/>a rule by prefix or topic"]
+    rules[("context-and-knowledge-placing.md<br/>or matching rule files")]
+    sum{"Did the main agent give out<br/>more than one change?"}
+    total["Weigh changes since the last full audit<br/>Audit only if accepted or due"]
+    again{{"New author for the combined audit<br/>touch-agent-text.md · 06–10, 12"}}
+    finish(["Main agent shows the result<br/>to the human"])
+
+    start --> load
+    core -.-> load
+    load --> quick
+    quick -->|"Yes"| edit
+    quick -->|"No"| route
+    route -->|"Review without edits"| review
+    levels -.-> review
+    review -->|"Human requests light · spawn"| judge
+    review -->|"Default full · spawn"| lead
+    review -->|"Cannot start the reviewer"| fallback
+    fallback -->|"No"| alone
+    fallback -->|"Yes"| stop
+    review -->|"Earlier audit covers light"| finish
+    judge --> finish
+    lead --> finish
+    alone --> finish
+    route -->|"Other matching rows"| mode
+    mode -->|"Yes · Main agent"| work
+    mode -->|"No or unsure"| delegate
+    delegate -->|"spawn"| worker
+    delegate -->|"Cannot start a subagent"| work
+    worker --> work
+    work -->|"Write or fix"| write
+    work -->|"Diagram"| draw
+    work -->|"Advice, rules or knowledge"| lookup
+    rules -.-> lookup
+    draw --> finish
+    lookup --> finish
+    write --> sum
+    sum -->|"No"| finish
+    sum -->|"Yes"| total
+    levels -.-> total
+    total -->|"Combined audit needed · spawn"| again
+    total -->|"Cannot delegate · run here"| finish
+    total -->|"No combined audit"| finish
+    again --> finish
+
+    classDef file fill:#202b39,stroke:#7d95ae,color:#c8d9ed
+    class core,levels,rules file
+    classDef role fill:#103c3b,stroke:#57d3be,color:#effffa
+    class judge,lead,worker,again role
+    classDef routine fill:#172d47,stroke:#80bbff,color:#e5f1ff
+    class write,draw routine
+    classDef warn fill:#493218,stroke:#eeb05c,color:#fff1cf
+    class stop warn
+    classDef done fill:#193431,stroke:#74e4c5,color:#dbfff4
+    class edit,finish done

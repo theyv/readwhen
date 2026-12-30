@@ -1,0 +1,77 @@
+---
+config:
+  theme: dark
+  flowchart:
+    rankSpacing: 42
+    nodeSpacing: 30
+    padding: 10
+    wrappingWidth: 250
+---
+flowchart TD
+    start(["Diagram author<br/>draw-agent-algorithm.md"])
+    core[("core-rules.md")]
+    read["01 · Read the core rules if needed"]
+    subject{"02 · Is the subject clear?"}
+    ask[/"02 · User clarifies the subject"/]
+    returnQ(["02 · Return the question<br/>to the caller and stop"])
+    scope["02 · Choose requested views<br/>Default to the big picture"]
+    input[("Router, workflows, roles,<br/>scripts or a plan")]
+    source["03 · Read the sources and script help"]
+    items["04 · List each item with its source,<br/>who runs it and its files"]
+    view{"05–07 · Which view comes next?"}
+    overview["05 · Big picture<br/>Agents, fallbacks and loops"]
+    detail["06 · Workflow detail<br/>Steps, decisions and files"]
+    layout["07 · Structure<br/>Roles, files and connections"]
+    more{"05–07 · More views requested?"}
+    verify{"08 · Does the source support<br/>this node or edge?"}
+    fix["08 · Redraw this item once"]
+    supported{"08 · Does it match now?"}
+    remove["08 · Remove it and record the gap"]
+    remaining{"08 · More items to check?"}
+    defects["09 · List defects by file and step"]
+    save["10 · Save the diagrams"]
+    files[("One .mmd file per diagram")]
+    link[["10 · Make TryMermaid links<br/>mermaid_link.py"]]
+    result(["10 · Return paths, links,<br/>omissions and defects"])
+
+    start --> read
+    core -.-> read
+    read --> subject
+    subject -->|"Yes"| scope
+    subject -->|"No · In session"| ask
+    ask --> scope
+    subject -->|"No · As a subagent"| returnQ
+    scope --> source
+    input -.-> source
+    source --> items
+    items --> view
+    view -->|"Big picture"| overview
+    view -->|"Workflow detail"| detail
+    view -->|"Structure"| layout
+    overview --> more
+    detail --> more
+    layout --> more
+    more -->|"Yes · Once per requested view"| view
+    more -->|"No"| verify
+    verify -->|"Yes"| remaining
+    verify -->|"No"| fix
+    fix --> supported
+    supported -->|"Yes"| remaining
+    supported -->|"No"| remove
+    remove --> remaining
+    remaining -->|"Yes · Once per remaining item"| verify
+    remaining -->|"No"| defects
+    defects --> save
+    save ==> files
+    files -.-> link
+    save --> link
+    link --> result
+
+    classDef file fill:#202b39,stroke:#7d95ae,color:#c8d9ed
+    class core,input,files file
+    classDef routine fill:#172d47,stroke:#80bbff,color:#e5f1ff
+    class link routine
+    classDef warn fill:#493218,stroke:#eeb05c,color:#fff1cf
+    class returnQ,remove warn
+    classDef done fill:#193431,stroke:#74e4c5,color:#dbfff4
+    class result done

@@ -1,0 +1,5 @@
+interface:
+  display_name: "READWHEN"
+  short_description: "Design, write and audit agent instructions: skills, AGENTS.md and CLAUDE.md files, subagents and multi-agent systems"
+policy:
+  allow_implicit_invocation: true

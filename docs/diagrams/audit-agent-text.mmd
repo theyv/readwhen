@@ -1,0 +1,85 @@
+---
+config:
+  theme: dark
+  flowchart:
+    rankSpacing: 42
+    nodeSpacing: 30
+    padding: 10
+    wrappingWidth: 250
+---
+flowchart TD
+    start(["Audit lead · audit-agent-text.md"])
+    rules[("core-rules.md and audit-levels.md")]
+    read["01 · Read the rules and levels"]
+    setup["02 · Set the mode and report paths"]
+    solo{"03–04 · Alone with Preservation<br/>still needed?"}
+    first[["04 · Check old instructions first<br/>check-instruction-preservation.md"]]
+    inputs[("Changed files, bases and any<br/>earlier report or fix details")]
+    choose["03 · Select missing checks<br/>Include open items and, in fix<br/>checks, files fixed so far"]
+    launch{"04 · Can fresh agents run<br/>the selected checks?"}
+    judge{{"Rule Judge · Diff or whole review<br/>Skip in fix checks with only<br/>exact restores or citation fixes<br/>unless a Judge item is open<br/>judge-text-against-rules.md"}}
+    keep{{"Preservation · Files with a base<br/>check-instruction-preservation.md"}}
+    cite{{"Citation · Changed targets<br/>or, in fix checks, fixed citations<br/>check-changed-citations.md"}}
+    self["04 · Run remaining checks here<br/>with the Rule Judge last"]
+    reports[("Check reports")]
+    review{"05 · What came back<br/>from each check?"}
+    check[["05 · Validate the questionnaire<br/>rule_questionnaire.py check"]]
+    usable{"05 · Exit code?"}
+    repair["05 · Same check repairs its report"]
+    retry{"05 · Can the failed check<br/>start again?"}
+    fresh{{"05 · Fresh agent, same inputs<br/>and a new report path"}}
+    open["04–05 · Leave the check open"]
+    collect["05–06 · Keep findings on failure<br/>Omit rejected findings"]
+    mode{"06 · Which mode?"}
+    pick["06 · Choose fixes and explain skips"]
+    finish(["07 · Hand over results and notes<br/>On the second fix check in auto,<br/>leave serious findings open"])
+
+    start --> read
+    rules -.-> read
+    read --> setup
+    setup --> solo
+    solo -->|"Yes · Can read the base first"| first
+    solo -->|"Yes · Saw new text or diff, or<br/>loaded audited file at startup<br/>Preservation stays open"| choose
+    solo -->|"No"| choose
+    first --> choose
+    inputs -.-> choose
+    choose -->|"In parallel as slots allow"| launch
+    launch -->|"Yes · spawn if needed"| judge
+    launch -->|"Yes · spawn if needed"| keep
+    launch -->|"Yes · spawn if needed"| cite
+    launch -->|"Preservation cannot<br/>read old text first"| open
+    launch -->|"No"| self
+    launch -->|"Only local Preservation ran"| review
+    launch -->|"No checks needed"| collect
+    judge --> review
+    keep --> review
+    cite --> review
+    self --> review
+    reports -.-> review
+    review -->|"Rule questionnaire"| check
+    review -->|"Usable preservation<br/>or citation report"| collect
+    review -->|"Unusable preservation<br/>or citation report · First time"| repair
+    repair -->|"Once per attempt"| review
+    review -->|"Missing or still unusable"| retry
+    check --> usable
+    usable -->|"0"| collect
+    usable -->|"1 or 2"| retry
+    retry -->|"Yes · spawn once per failed check"| fresh
+    fresh -->|"One retry only"| review
+    retry -->|"No · Failed twice or cannot restart"| open
+    open --> collect
+    collect --> mode
+    mode -->|"auto"| pick
+    mode -->|"report or interactive<br/>All findings verbatim"| finish
+    pick --> finish
+
+    classDef file fill:#202b39,stroke:#7d95ae,color:#c8d9ed
+    class rules,inputs,reports file
+    classDef role fill:#103c3b,stroke:#57d3be,color:#effffa
+    class judge,keep,cite,fresh role
+    classDef routine fill:#172d47,stroke:#80bbff,color:#e5f1ff
+    class first,check routine
+    classDef warn fill:#493218,stroke:#eeb05c,color:#fff1cf
+    class open warn
+    classDef done fill:#193431,stroke:#74e4c5,color:#dbfff4
+    class finish done

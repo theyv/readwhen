@@ -1,0 +1,66 @@
+---
+config:
+  theme: dark
+  flowchart:
+    rankSpacing: 42
+    nodeSpacing: 30
+    padding: 10
+    wrappingWidth: 250
+---
+flowchart TD
+    start(["Citation Check<br/>check-changed-citations.md"])
+    core[("core-rules.md")]
+    read["01 · Read the core rules"]
+    versions[("Changed files and their bases")]
+    targets["02 · Complete the list of changed<br/>targets, including anchors"]
+    pending{"03 · Another changed target?"}
+    local["03 · Search the changed files<br/>and their folder"]
+    expand["03 · Widen the search as far as<br/>the target can be cited"]
+    repo[("Repository files")]
+    narrow["03 · Narrow large results<br/>by context"]
+    log["03 · Record the searches"]
+    refs["04 · Gather citations found<br/>and those fixed in the audit"]
+    pendingRefs{"04 · Any citations to check?"}
+    nextRef{"04 · Another citation?"}
+    meaning{"04 · Does it still point at<br/>the intended content?"}
+    broken["04 · Mark the citation as broken"]
+    unknown["04 · Leave it open<br/>and list possible targets"]
+    links["04 · Check that every link in<br/>the changed files resolves"]
+    fixes["05 · Propose a fix for each<br/>broken citation and add notes"]
+    report[("Citation report")]
+    finish(["Return searches, fixes, open<br/>citations and notes to the lead"])
+
+    start --> read
+    core -.-> read
+    read --> targets
+    versions -.-> targets
+    targets --> pending
+    pending -->|"Yes · Once per target"| local
+    local --> expand
+    repo -.-> expand
+    expand -->|"Many matches"| narrow
+    expand -->|"Few or no matches"| log
+    narrow --> log
+    log -->|"Until the target list runs out"| pending
+    pending -->|"No"| refs
+    refs --> pendingRefs
+    pendingRefs -->|"Yes"| meaning
+    pendingRefs -->|"No"| links
+    nextRef -->|"Yes · Once per remaining citation"| meaning
+    meaning -->|"Yes"| nextRef
+    meaning -->|"No"| broken
+    meaning -->|"Cannot tell"| unknown
+    broken --> nextRef
+    unknown --> nextRef
+    nextRef -->|"No"| links
+    versions -.-> links
+    links --> fixes
+    fixes ==>|"If writable"| report
+    fixes --> finish
+
+    classDef file fill:#202b39,stroke:#7d95ae,color:#c8d9ed
+    class core,versions,repo,report file
+    classDef warn fill:#493218,stroke:#eeb05c,color:#fff1cf
+    class broken,unknown warn
+    classDef done fill:#193431,stroke:#74e4c5,color:#dbfff4
+    class finish done

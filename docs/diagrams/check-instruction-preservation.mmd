@@ -1,0 +1,56 @@
+---
+config:
+  theme: dark
+  flowchart:
+    rankSpacing: 42
+    nodeSpacing: 30
+    padding: 10
+    wrappingWidth: 250
+---
+flowchart TD
+    start(["Preservation Check<br/>check-instruction-preservation.md"])
+    core[("core-rules.md<br/>At its base if changed")]
+    read["01 · Read only the core rules"]
+    goal["02 · Read the goal"]
+    old[("Old files at their bases<br/>including deletions and renames")]
+    template[("preservation-check-report.md")]
+    inventory["03 · List every old instruction<br/>with its source"]
+    fresh[("New files and code<br/>in the folder of the change")]
+    locate["04 · Locate each instruction<br/>and record its status"]
+    impact["05 · Check how new lines<br/>affect old instructions"]
+    status{"06 · What happened<br/>to this instruction?"}
+    intended{"06 · Does the goal ask for<br/>or require the change?"}
+    keep["06 · Mark it as covered"]
+    flag["06 · Mark it as uncovered<br/>and explain any doubt"]
+    more{"06 · Another instruction?"}
+    propose["07 · Propose a restore for each<br/>uncovered change and add notes"]
+    report[("Preservation report")]
+    finish(["Return the table, proposals<br/>and notes to the audit lead"])
+
+    start --> read
+    core -.-> read
+    read --> goal
+    goal --> inventory
+    old -.-> inventory
+    template -.-> inventory
+    inventory -->|"Only after the list is complete"| locate
+    fresh -.-> locate
+    locate --> impact
+    impact --> status
+    status -->|"Kept or moved to code"| more
+    status -->|"Changed or lost"| intended
+    intended -->|"Yes"| keep
+    intended -->|"No or unsure"| flag
+    keep --> more
+    flag --> more
+    more -->|"Yes · Once per remaining row"| status
+    more -->|"No"| propose
+    propose ==>|"If writable"| report
+    propose --> finish
+
+    classDef file fill:#202b39,stroke:#7d95ae,color:#c8d9ed
+    class core,old,template,fresh,report file
+    classDef warn fill:#493218,stroke:#eeb05c,color:#fff1cf
+    class flag warn
+    classDef done fill:#193431,stroke:#74e4c5,color:#dbfff4
+    class finish done

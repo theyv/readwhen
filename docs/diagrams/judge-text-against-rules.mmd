@@ -1,0 +1,80 @@
+---
+config:
+  theme: dark
+  flowchart:
+    rankSpacing: 42
+    nodeSpacing: 30
+    padding: 10
+    wrappingWidth: 250
+---
+flowchart TD
+    start(["Rule Judge<br/>judge-text-against-rules.md"])
+    core[("core-rules.md")]
+    read["01 · Read the core rules"]
+    old{"02 · Asked to compare<br/>old instructions?"}
+    versions[("Changed files and their bases")]
+    compare["02 · Compare removed and<br/>reworded lines with the base"]
+    new[["03 · Print the questionnaire<br/>rule_questionnaire.py new"]]
+    created{"03 · Exit code?"}
+    scope{"04 · What is in scope?"}
+    rules[("Rule files in knowledge/")]
+    select["04 · Read matching and cited rules<br/>including possible title matches"]
+    allrules["04 · Read every rule file"]
+    diff["05 · Read files and bases in full<br/>Judge the diff and its effects<br/>even in unchanged files"]
+    whole["05 · Judge every line"]
+    files[("Files in scope")]
+    deps[("Dependencies, code and help")]
+    links["05 · Read dependencies<br/>and check citations"]
+    judge["06 · Record verdicts and evidence<br/>and answer for each long file"]
+    cut["07 · Test each sentence for cuts"]
+    write["08 · Rank proposals, including<br/>restores from 02, then add notes"]
+    report[("Questionnaire")]
+    check[["09 · Validate the questionnaire<br/>rule_questionnaire.py check"]]
+    code{"09 · Exit code?"}
+    stop(["Return the partial report<br/>and explain why"])
+    finish(["Hand over the complete report"])
+
+    start --> read
+    core -.-> read
+    read --> old
+    old -->|"Yes"| compare
+    versions -.-> compare
+    old -->|"No · Default"| new
+    compare --> new
+    files -.-> new
+    new --> created
+    new ==>|"If writable"| report
+    created -->|"0"| scope
+    created -->|"2 · Fix own command or output<br/>once at most"| new
+    created -->|"2 · Other cause or retry used"| stop
+    scope -->|"Diff"| select
+    scope -->|"Whole scope"| allrules
+    rules -.-> select
+    rules -.-> allrules
+    select --> diff
+    versions -.-> diff
+    allrules --> whole
+    files -.-> whole
+    diff --> links
+    whole --> links
+    deps -.-> links
+    links --> judge
+    judge --> cut
+    cut --> write
+    write ==>|"If writable"| report
+    write --> check
+    report -.->|"File or standard input"| check
+    check --> code
+    code -->|"0"| finish
+    code -->|"1 · Fix listed errors<br/>at most twice"| check
+    code -->|"2 · Fix own command or report<br/>once at most"| check
+    code -->|"1 or 2 · Limit reached<br/>or cannot fix"| stop
+
+    classDef file fill:#202b39,stroke:#7d95ae,color:#c8d9ed
+    class core,versions,rules,files,deps,report file
+    classDef routine fill:#172d47,stroke:#80bbff,color:#e5f1ff
+    class new,check routine
+    classDef warn fill:#493218,stroke:#eeb05c,color:#fff1cf
+    class stop warn
+    classDef done fill:#193431,stroke:#74e4c5,color:#dbfff4
+    class finish done
